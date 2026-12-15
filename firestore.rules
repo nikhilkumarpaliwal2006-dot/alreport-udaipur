@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /water_reports/{reportId} {
+      // Public dashboard is read-only
+      allow read: if true;
+
+      // Allow residents to create new Open water reports with valid fields
+      allow create: if request.resource.data.keys().hasAll([
+          'referenceNumber',
+          'locality',
+          'issueType',
+          'status',
+          'timestamp'
+        ])
+        && request.resource.data.referenceNumber is string
+        && request.resource.data.referenceNumber.size() >= 6
+        && request.resource.data.locality is string
+        && request.resource.data.locality.size() > 0
+        && request.resource.data.locality.size() <= 100
+        && (!('nearbyLandmark' in request.resource.data)
+          || (request.resource.data.nearbyLandmark is string
+            && request.resource.data.nearbyLandmark.size() <= 120))
+        && request.resource.data.issueType in [
+          'No Water Supply',
+          'Low Water Pressure',
+          'Pipe Leak',
+          'Other'
+        ]
+        && request.resource.data.status == 'Open'
+        && (!('description' in request.resource.data)
+          || (request.resource.data.description is string
+            && request.resource.data.description.size() <= 300))
+        && request.resource.data.timestamp == request.time;
+
+      // Prevent public edits and deletions
+      allow update, delete: if false;
+    }
+  }
+}

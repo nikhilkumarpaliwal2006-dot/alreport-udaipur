@@ -1,0 +1,15 @@
+export {
+  UDAIPUR_LOCATIONS,
+  UDAIPUR_LOCALITIES,
+  ISSUE_TYPES,
+  REPORT_STATUSES,
+  MAX_LOCATION_LENGTH,
+  MAX_LANDMARK_LENGTH,
+  MAX_DESCRIPTION_LENGTH,
+  MAX_PHOTO_SIZE_BYTES,
+  ALLOWED_PHOTO_MIME_TYPES,
+  generateReferenceNumber,
+  normalizeTimestampMs,
+  normalizeReportStatus,
+  toPublicReport,
+} from '../../shared/waterConstants.js';
