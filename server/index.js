@@ -25,6 +25,7 @@ export function createApp({
   dataFilePath,
   uploadDir,
   reviewerToken = process.env.REVIEWER_API_TOKEN || '',
+  serveStatic = true,
 } = {}) {
   const app = express();
   const store = createReportStore(dataFilePath, uploadDir);
@@ -205,7 +206,7 @@ export function createApp({
   );
 
   // Serve built frontend assets when dist/ exists (private_uploads is never served publicly)
-  if (fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
+  if (serveStatic && fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
     app.use(express.static(DIST_DIR));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) {
